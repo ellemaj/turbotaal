@@ -269,6 +269,10 @@ export default abstract class RacetrackScene extends Scene {
     return this.trackBackground;
   }
 
+  public getAnswerBoxes(): AnswerBox[] {
+    return this.answerBoxes;
+  }
+
   protected abstract getTrackId(): string;
 
   protected abstract getAnswerBoxSpawns(): AnswerBoxSpawn[];

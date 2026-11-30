@@ -76,8 +76,6 @@ export default class Racetrack3 extends RacetrackScene {
       return;
     }
 
-    this.car.update(delta, this.canvas, this.grid, this.answerBoxes);
-
     this.checkTriggers(); //for the lapcount
 
     this.stopwatch.update(delta);

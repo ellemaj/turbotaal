@@ -16,7 +16,6 @@ import { COLUMNS3, ROWS3, COLLISIONS3 } from './data/CollisionDataTrack3.js';
 import Racetrack1 from './scenes/Racetrack1.js';
 import Racetrack2 from './scenes/Racetrack2.js';
 import Racetrack3 from './scenes/Racetrack3.js';
-import { AnswerBox } from './data/Answerbox.js';
 import Answer from './Answer.js';
 
 export default class BaseGame extends Game {
@@ -45,8 +44,6 @@ export default class BaseGame extends Game {
   private savedTurnSpeed: number = 4;
 
   private camera: Camera;
-
-  protected answerBoxes: AnswerBox[] = [];
 
   private showCorrectAnswer: boolean = false;
 
@@ -77,6 +74,21 @@ export default class BaseGame extends Game {
       1280,
       1.8
     );
+
+    // Prevent the page from scrolling when the arrow keys or space are used
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      const blockedKeys: string[] = [
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+        ' '
+      ];
+
+      if (blockedKeys.includes(e.key)) {
+        e.preventDefault();
+      }
+    });
   }
 
   /**
@@ -158,7 +170,7 @@ export default class BaseGame extends Game {
     // Only update the car in Racetrack-scenes
     if (this.currentScene instanceof RacetrackScene) {
       const car: Car = this.currentScene.getCar();
-      car.update(delta, this.canvas, this.grid, this.answerBoxes);
+      car.update(delta, this.canvas, this.grid, this.currentScene.getAnswerBoxes());
 
       // Camera follow
       this.camera.follow(car.getPosition());
@@ -244,20 +256,6 @@ export default class BaseGame extends Game {
 
     // Render the current scene
     this.currentScene.render(this.canvas);
-
-    window.addEventListener('keydown', (e: KeyboardEvent) => {
-      const blockedKeys: string[] = [
-        'ArrowUp',
-        'ArrowDown',
-        'ArrowLeft',
-        'ArrowRight',
-        ' '
-      ];
-
-      if (blockedKeys.includes(e.key)) {
-        e.preventDefault();
-      }
-    });
 
     // Render the car and Q&A only in racetrack-scenes
     if (this.currentScene instanceof RacetrackScene) {
