@@ -4,9 +4,6 @@ import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import ScenePause from './ScenePause.js';
 import RacetrackScene from './RacetrackScene.js';
-import Racetrack1 from './Racetrack1.js';
-import Racetrack2 from './Racetrack2.js';
-import Racetrack3 from './Racetrack3.js';
 import { pitstopQuestions } from '../questions/pitstopQuestions.js';
 
 export default class ScenePitstop extends Scene {
@@ -106,15 +103,7 @@ export default class ScenePitstop extends Scene {
     }
     if (this.state == 'questions') {
       this.previousScene.getCar().getHealth().heal(100);
-      if (this.previousScene instanceof Racetrack1) {
-        this.previousScene.getCar().setPitstopPosition1(this.previousScene.getCanvas());
-      }
-      if (this.previousScene instanceof Racetrack2) {
-        this.previousScene.getCar().setPitstopPosition2(this.previousScene.getCanvas());
-      }
-      if (this.previousScene instanceof Racetrack3) {
-        this.previousScene.getCar().setPitstopPosition3(this.previousScene.getCanvas());
-      }
+      this.previousScene.moveCarToPitstopExit();
     }
   }
 

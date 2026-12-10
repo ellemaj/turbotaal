@@ -1,7 +1,12 @@
 import Scene from './Scene.js';
+import ScenePause from './ScenePause.js';
+import ScenePitstop from './ScenePitstop.js';
+import SceneFinish from './SceneFinish.js';
+import RaceResult from '../data/RaceResult.js';
 import Vector2 from '../Vector2.js';
 import Stopwatch from '../Stopwatch.js';
 import KeyListener from '../KeyListener.js';
+import MouseListener from '../MouseListener.js';
 import Car from '../Car.js';
 import Grid from '../Grid.js';
 import Question from '../Question.js';
@@ -273,9 +278,173 @@ export default abstract class RacetrackScene extends Scene {
     return this.answerBoxes;
   }
 
+  public getGrid(): Grid {
+    return this.grid;
+  }
+
   protected abstract getTrackId(): string;
 
   protected abstract getAnswerBoxSpawns(): AnswerBoxSpawn[];
+
+  // A fresh race on the same track, used by "race again" on the finish screen
+  protected abstract createNewRace(): RacetrackScene;
+
+  // Puts the car back on the track after a pitstop
+  public abstract moveCarToPitstopExit(): void;
+
+  /**
+   * Processes the input
+   *
+   * @param keyListener the keylistener that is being used
+   * @param mouseListener the mouselistener that is being used
+   */
+  public override processInput(keyListener: KeyListener,
+    mouseListener: MouseListener
+  ): void {
+    this.processCarInput(keyListener);
+
+    // Timer start
+    this.startRaceIfMoving(keyListener);
+
+    // Pause the race with ESC
+    if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
+      this.pause = true;
+    }
+
+    // Update the pausebutton
+    this.updatePauseButton(
+      mouseListener.getMousePosition(),
+      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
+    );
+  }
+
+  /**
+   * Updates the race
+   *
+   * @param delta elapsed time
+   */
+  public override update(delta: number): void {
+    if (this.finished) {
+      return;
+    }
+
+    this.checkTriggers(); //for the lapcount
+
+    this.stopwatch.update(delta);
+
+    if (this.pauseClicked) {
+      this.pause = true;
+      this.pauseClicked = false;
+    }
+
+    // Stopwatch stops when LapCount = 5
+    if (this.isFinished() && !this.finished) {
+      this.finished = true;
+      this.stopwatch.stop();
+
+      this.totalTime = this.stopwatch.getTime();
+      PlayerData.submitTime(this.getTrackId(), this.totalTime);
+    }
+  }
+
+  public override getNextScene(): Scene | null {
+    if (this.pause) {
+      this.pause = false;
+      return new ScenePause(this.boardSize, this.canvas, this);
+    }
+
+    if (this.pitstop) {
+      this.pitstop = false;
+      this.pauseTimer();
+      this.pitstops += 1;
+      return new ScenePitstop(this.boardSize, this.canvas, this);
+    }
+
+    if (this.car.pitstopTriggered) {
+      this.car.pitstopTriggered = false;
+      this.pitstop = true;
+    }
+
+    if (this.car.getHealth().carIsLow()) {
+      this.pitstop = true;
+    }
+
+    if (this.finished) {
+      const raceResult: RaceResult = {
+        totalTime: this.totalTime,
+        pitstopCount: this.pitstops,
+        pitstopPenaltyTime: this.pitstopPenaltyTime,
+      };
+
+      return new SceneFinish(
+        this.boardSize,
+        this.canvas,
+        raceResult,
+        () => this.createNewRace(),
+        this.trackBackground,
+        this.getTrackId()
+      );
+    }
+
+    return null;
+  }
+
+  /**
+   * Renders the track and the answerboxes
+   *
+   * @param canvas the canvas it needs to be rendered on
+   */
+  public override render(canvas: HTMLCanvasElement): void {
+    const ctx: CanvasRenderingContext2D | null = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+
+    // Renders the background
+    ctx.drawImage(this.background, 0, 0);
+
+    for (const box of this.answerBoxes) {
+      CanvasRenderer.drawAnswerBox(
+        canvas,
+        box.x - this.camera.position.x,
+        box.y - this.camera.position.y,
+        box.width,
+        box.height,
+        'gold',
+        `${box.index + 1}`,
+        'white',
+        '20px Arial'
+      );
+    }
+  }
+
+  /**
+   * Render the lapcount in the left corner of the screen
+   */
+  public renderLapcount(): void {
+    const ctx: CanvasRenderingContext2D | null = this.canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+    ctx.fillStyle = 'black';
+    ctx.font = '30px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Laps: ${this.getLaps()} / ${this.getMaxLaps()}`, 25, 40);
+  }
+
+  /**
+   * Render the stopwatch in the right corner of the screen
+   */
+  public renderTimer(): void {
+    const ctx: CanvasRenderingContext2D | null = this.canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+    ctx.fillStyle = 'black';
+    ctx.font = '30px Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(this.stopwatch.getFormatted(), this.canvas.width - 25, 40);
+  }
 
   // Creates and renders the answerboxes
   protected createAnswerBoxes(): void {

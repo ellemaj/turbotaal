@@ -253,28 +253,6 @@ export default class Car extends CanvasItem {
     this.speed = 0;
   }
 
-  // position for car to get after taking a pitstop for the 3 races different positions
-  public setPitstopPosition1(canvas: HTMLCanvasElement): void {
-    this.position.x = window.innerWidth * 0.20;
-    this.position.y = window.innerHeight;
-    this.rotation = -1.55;
-    this.speed = 0;
-  }
-
-  public setPitstopPosition2(canvas: HTMLCanvasElement): void {
-    this.position.x = canvas.width * 0.25;
-    this.position.y = canvas.height * 0.1;
-    this.rotation = 1.55;
-    this.speed = 0;
-  }
-
-  public setPitstopPosition3(canvas: HTMLCanvasElement): void {
-    this.position.x = window.innerWidth * 0.20;
-    this.position.y = window.innerHeight;
-    this.rotation = -1.55;
-    this.speed = 0;
-  }
-
   // position if you click 'r'
   public resetPosition(canvas: HTMLCanvasElement): void {
     this.position.x = canvas.width * 0.5;

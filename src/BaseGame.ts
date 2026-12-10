@@ -9,13 +9,6 @@ import CanvasRenderer from './CanvasRenderer.js';
 import Car from './Car.js';
 import Question from './Question.js';
 import Camera from './Camera.js';
-import Grid from './Grid.js';
-import { COLUMNS1, ROWS1, COLLISIONS1 } from './data/CollisionDataTrack1.js';
-import { COLUMNS2, ROWS2, COLLISIONS2 } from './data/CollisionDataTrack2.js';
-import { COLUMNS3, ROWS3, COLLISIONS3 } from './data/CollisionDataTrack3.js';
-import Racetrack1 from './scenes/Racetrack1.js';
-import Racetrack2 from './scenes/Racetrack2.js';
-import Racetrack3 from './scenes/Racetrack3.js';
 import Answer from './Answer.js';
 
 export default class BaseGame extends Game {
@@ -28,8 +21,6 @@ export default class BaseGame extends Game {
   private currentScene: Scene;
 
   private question: Question;
-
-  private grid: Grid;
 
   private lastMessage: string | null = null;
 
@@ -63,9 +54,6 @@ export default class BaseGame extends Game {
     this.currentScene = new SceneStart(
       new Vector2(this.canvas.width, this.canvas.height),
       this.canvas);
-
-    // Initialize grid to a default, gets chosen later by the grid-chooser-inator
-    this.grid = new Grid(0, 0, []);
 
     this.camera = new Camera(
       this.canvas.width,
@@ -170,7 +158,12 @@ export default class BaseGame extends Game {
     // Only update the car in Racetrack-scenes
     if (this.currentScene instanceof RacetrackScene) {
       const car: Car = this.currentScene.getCar();
-      car.update(delta, this.canvas, this.grid, this.currentScene.getAnswerBoxes());
+      car.update(
+        delta,
+        this.canvas,
+        this.currentScene.getGrid(),
+        this.currentScene.getAnswerBoxes()
+      );
 
       // Camera follow
       this.camera.follow(car.getPosition());
@@ -225,14 +218,6 @@ export default class BaseGame extends Game {
     const nextScene: Scene | null = this.currentScene.getNextScene();
     if (nextScene) {
       this.currentScene = nextScene;
-      // Grid-chooser-inator
-      if (this.currentScene instanceof Racetrack1) {
-        this.grid = new Grid(COLUMNS1, ROWS1, COLLISIONS1);
-      } else if (this.currentScene instanceof Racetrack2) {
-        this.grid = new Grid(COLUMNS2, ROWS2, COLLISIONS2);
-      } else if (this.currentScene instanceof Racetrack3) {
-        this.grid = new Grid(COLUMNS3, ROWS3, COLLISIONS3);
-      }
     }
     return true;
   }
@@ -306,9 +291,8 @@ export default class BaseGame extends Game {
 
       this.currentScene.renderPauseButton(ctx);
 
-      const track1: Racetrack1 = this.currentScene as Racetrack1;
-      track1.renderLapcount();
-      track1.renderTimer();
+      this.currentScene.renderLapcount();
+      this.currentScene.renderTimer();
 
       // Rendering the healthbar
       const currentHealth: number = car.getHealth().getHealth();

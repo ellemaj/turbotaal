@@ -6,7 +6,6 @@ import Racetrack2 from './Racetrack2.js';
 import Racetrack3 from './Racetrack3.js';
 import SceneStart from './SceneStart.js';
 import Scene, { Rect } from './Scene.js';
-import Grid from '../Grid.js';
 import PlayerData from '../data/PlayerData.js';
 import MouseListener from '../MouseListener.js';
 
@@ -21,8 +20,6 @@ export default class SceneTrackSelection extends Scene {
   private raceTrack3: boolean;
 
   private goBack: boolean;
-
-  private grid: Grid;
 
   private racetrack1Button: HTMLImageElement;
 
@@ -45,8 +42,6 @@ export default class SceneTrackSelection extends Scene {
     this.racetrack1Button = CanvasRenderer.loadNewImage('./assets/buttons/racetrack1.png');
     this.racetrack2Button = CanvasRenderer.loadNewImage('./assets/buttons/racetrack2.png');
     this.racetrack3Button = CanvasRenderer.loadNewImage('./assets/buttons/racetrack3.png');
-
-    this.grid = new Grid(30, 20, []);
 
     this.logoScale = 0.4;
     this.scale = 0.35;
@@ -107,11 +102,11 @@ export default class SceneTrackSelection extends Scene {
 
   public override getNextScene(): Scene | null {
     if (this.raceTrack1) {
-      return new Racetrack1(this.boardSize, this.canvas, this.grid);
+      return new Racetrack1(this.boardSize, this.canvas);
     } else if (this.raceTrack2) {
-      return new Racetrack2(this.boardSize, this.canvas, this.grid);
+      return new Racetrack2(this.boardSize, this.canvas);
     } else if (this.raceTrack3) {
-      return new Racetrack3(this.boardSize, this.canvas, this.grid);
+      return new Racetrack3(this.boardSize, this.canvas);
     } else if (this.goBack) {
       return new SceneStart(this.boardSize, this.canvas);
     }
