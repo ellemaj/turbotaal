@@ -1,8 +1,8 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
+import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import SceneTrackSelection from './SceneTrackSelection.js';
 import SceneShop from './SceneShop.js';
 import SceneTutorial from './SceneTutorial.js';
@@ -92,23 +92,53 @@ export default class SceneStart extends Scene {
     };
   }
 
+  private getStartButtonRect(): Rect {
+    return {
+      x: this.posX,
+      y: this.posY,
+      width: this.startButton.width * this.startScale,
+      height: this.startButton.height * this.startScale,
+    };
+  }
+
+  private getShopButtonRect(): Rect {
+    return {
+      x: this.shopX,
+      y: this.shopY,
+      width: this.shopButton.width * this.scale,
+      height: this.shopButton.height * this.scale,
+    };
+  }
+
+  private getGarageButtonRect(): Rect {
+    return {
+      x: this.garageX,
+      y: this.garageY,
+      width: this.garageButton.width * this.scale,
+      height: this.garageButton.height * this.scale,
+    };
+  }
+
+  private getTutorialButtonRect(): Rect {
+    const margin: number = 30;
+    const width: number = this.tutorialButton.width * this.tutorialScale;
+    const height: number = this.tutorialButton.height * this.tutorialScale;
+
+    return {
+      x: this.canvas.width - width - margin,
+      y: this.canvas.height - height - margin,
+      width,
+      height,
+    };
+  }
+
   // Looks if the startbutton is clicked
   private isStartButtonClicked(): boolean {
     if (!this.startButtonLoaded) {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const buttonWidth: number = this.startButton.width * this.startScale;
-    const buttonHeight: number = this.startButton.height * this.startScale;
-    const buttonX: number = this.posX;
-    const buttonY: number = this.posY;
-
-    const isClicked: boolean =
-      mousePos.x > buttonX &&
-      mousePos.y > buttonY &&
-      mousePos.x <= buttonX + buttonWidth &&
-      mousePos.y <= buttonY + buttonHeight;
+    const isClicked: boolean = this.isMouseOver(this.getStartButtonRect());
 
     // Change the scene to trackselection when the startbutton is pressed
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
@@ -124,15 +154,7 @@ export default class SceneStart extends Scene {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const width: number = this.shopButton.width * this.scale;
-    const height: number = this.shopButton.height* this.scale;
-
-    const isClicked: boolean =
-      mousePos.x >= this.shopX &&
-      mousePos.x <= this.shopX + width &&
-      mousePos.y >= this.shopY &&
-      mousePos.y <= this.shopY + height;
+    const isClicked: boolean = this.isMouseOver(this.getShopButtonRect());
 
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
       this.goToShop = true;
@@ -147,15 +169,7 @@ export default class SceneStart extends Scene {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const width: number = this.garageButton.width * this.scale;
-    const height: number = this.garageButton.height* this.scale;
-
-    const isClicked: boolean =
-      mousePos.x >= this.garageX &&
-      mousePos.x <= this.garageX + width &&
-      mousePos.y >= this.garageY &&
-      mousePos.y <= this.garageY + height;
+    const isClicked: boolean = this.isMouseOver(this.getGarageButtonRect());
 
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
       this.goToGarage = true;
@@ -170,20 +184,7 @@ export default class SceneStart extends Scene {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const margin: number = 30;
-
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    const x: number = this.canvas.width - width - margin;
-    const y: number = this.canvas.height - height - margin;
-
-    const isClicked: boolean =
-      mousePos.x >= x &&
-      mousePos.x <= x + width &&
-      mousePos.y >= y &&
-      mousePos.y <= y + height;
+    const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
       this.goToTutorial = true;
@@ -293,13 +294,8 @@ export default class SceneStart extends Scene {
       this.posX = centerX - width / 2;
       this.posY = currentY;
 
-      ctx.drawImage(
-        this.startButton,
-        this.posX,
-        this.posY,
-        width,
-        height
-      );
+      const rect: Rect = this.getStartButtonRect();
+      this.drawButton(ctx, this.startButton, rect, this.isMouseOver(rect));
 
       currentY += height + spacing;
     } else {
@@ -316,13 +312,8 @@ export default class SceneStart extends Scene {
       this.shopX = centerX - width / 2;
       this.shopY = currentY;
 
-      ctx.drawImage(
-        this.shopButton,
-        this.shopX,
-        this.shopY,
-        width,
-        height
-      );
+      const rect: Rect = this.getShopButtonRect();
+      this.drawButton(ctx, this.shopButton, rect, this.isMouseOver(rect));
 
       currentY += height + spacing;
     } else {
@@ -333,18 +324,12 @@ export default class SceneStart extends Scene {
     // Render garage button
     if (this.garageButtonLoaded) {
       const width: number = this.garageButton.width * this.scale;
-      const height: number = this.garageButton.height * this.scale;
 
       this.garageX = centerX - width / 2;
       this.garageY = currentY;
 
-      ctx.drawImage(
-        this.garageButton,
-        this.garageX,
-        this.garageY,
-        width,
-        height
-      );
+      const rect: Rect = this.getGarageButtonRect();
+      this.drawButton(ctx, this.garageButton, rect, this.isMouseOver(rect));
     } else {
       ctx.fillText('Press G for the garage', centerX, currentY + 25);
       currentY += 40 + spacing;
@@ -352,19 +337,8 @@ export default class SceneStart extends Scene {
 
     // Render tutorial button
     if (this.tutorialButtonLoaded) {
-      const margin: number = 30;
-      const width: number = this.tutorialButton.width * this.tutorialScale;
-      const height: number = this.tutorialButton.height * this.tutorialScale;
-
-      const tutX: number = canvas.width - width - margin;
-      const tutY: number = canvas.height - height - margin;
-      ctx.drawImage(
-        this.tutorialButton,
-        tutX,
-        tutY,
-        width,
-        height
-      );
+      const rect: Rect = this.getTutorialButtonRect();
+      this.drawButton(ctx, this.tutorialButton, rect, this.isMouseOver(rect));
     } else {
       ctx.fillText('Press T for the tutorial', centerX, currentY + 25);
       currentY += 40 + spacing;

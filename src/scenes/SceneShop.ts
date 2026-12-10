@@ -1,8 +1,8 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
+import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import PlayerData from '../data/PlayerData.js';
 import SceneStart from './SceneStart.js';
 import SceneGarage from './SceneGarage.js';
@@ -47,21 +47,22 @@ export default class SceneShop extends Scene {
     };
   }
 
+  private getSkinsButtonRect(): Rect {
+    return {
+      x: this.skinsButtonX,
+      y: this.skinsButtonY,
+      width: this.skinsButton.width * this.scale,
+      height: this.skinsButton.height * this.scale,
+    };
+  }
+
   // Looks if the skinsbutton is clicked
   private isSkinsButtonClicked(): boolean {
     if (!this.skinsButtonLoaded) {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const width: number = this.skinsButton.width * this.scale;
-    const height: number = this.skinsButton.height * this.scale;
-
-    const isClicked: boolean =
-    mousePos.x >= this.skinsButtonX &&
-    mousePos.x <= this.skinsButtonX + width &&
-    mousePos.y >= this.skinsButtonY &&
-    mousePos.y <= this.skinsButtonY + height;
+    const isClicked: boolean = this.isMouseOver(this.getSkinsButtonRect());
 
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
       this.goToSkins = true;
@@ -161,13 +162,8 @@ export default class SceneShop extends Scene {
       this.skinsButtonX = (canvas.width - width) / 2;
       this.skinsButtonY = currentY;
 
-      ctx.drawImage(
-        this.skinsButton,
-        this.skinsButtonX,
-        this.skinsButtonY,
-        width,
-        height
-      );
+      const rect: Rect = this.getSkinsButtonRect();
+      this.drawButton(ctx, this.skinsButton, rect, this.isMouseOver(rect));
 
       currentY += height + spacing;
     } else {

@@ -1,9 +1,9 @@
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import SceneTrackSelection from './SceneTrackSelection.js';
 import SceneStart from './SceneStart.js';
 import SceneTutorial from './SceneTutorial.js';
 import KeyListener from '../KeyListener.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
+import MouseListener from '../MouseListener.js';
 import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import PlayerData from '../data/PlayerData.js';
@@ -59,21 +59,21 @@ export default class ScenePause extends Scene {
     this.isTutotialButtonPressed();
   }
 
-  private isTutotialButtonPressed(): boolean {
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
+  private getTutorialButtonRect(): Rect {
     const margin: number = 30;
-
     const width: number = this.tutorialButton.width * this.tutorialScale;
     const height: number = this.tutorialButton.height * this.tutorialScale;
 
-    const x: number = this.canvas.width - width - margin;
-    const y: number = this.canvas.height - height - margin;
+    return {
+      x: this.canvas.width - width - margin,
+      y: this.canvas.height - height - margin,
+      width,
+      height,
+    };
+  }
 
-    const isClicked: boolean =
-      mousePos.x >= x &&
-      mousePos.x <= x + width &&
-      mousePos.y >= y &&
-      mousePos.y <= y + height;
+  private isTutotialButtonPressed(): boolean {
+    const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
     if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
       this.goToTutorial = true;
@@ -252,18 +252,7 @@ export default class ScenePause extends Scene {
     );
 
     // Render tutorialbutton
-    const margin: number = 30;
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    const tutX: number = canvas.width - width - margin;
-    const tutY: number = canvas.height - height - margin;
-    ctx.drawImage(
-      this.tutorialButton,
-      tutX,
-      tutY,
-      width,
-      height
-    );
+    const tutorialRect: Rect = this.getTutorialButtonRect();
+    this.drawButton(ctx, this.tutorialButton, tutorialRect, this.isMouseOver(tutorialRect));
   }
 }
