@@ -376,18 +376,6 @@ export default abstract class RacetrackScene extends Scene {
       return;
     }
 
-    const rect: Rect = this.getPauseButtonRect();
-    const scale: number = this.isPauseHover ? 1.1 : 1;
-
-    const w: number = rect.width * scale;
-    const h: number = rect.height * scale;
-
-    ctx.drawImage(
-      this.pauseButton,
-      rect.x - (w - rect.width) / 2,
-      rect.y - (h - rect.height) / 2,
-      w,
-      h
-    );
+    this.drawButton(ctx, this.pauseButton, this.getPauseButtonRect(), this.isPauseHover);
   }
 }

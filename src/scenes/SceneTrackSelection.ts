@@ -5,10 +5,10 @@ import Racetrack1 from './Racetrack1.js';
 import Racetrack2 from './Racetrack2.js';
 import Racetrack3 from './Racetrack3.js';
 import SceneStart from './SceneStart.js';
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import Grid from '../Grid.js';
 import PlayerData from '../data/PlayerData.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
+import MouseListener from '../MouseListener.js';
 
 export default class SceneTrackSelection extends Scene {
   // Number of TurboCups needed to unlock the racetrack
@@ -172,21 +172,16 @@ export default class SceneTrackSelection extends Scene {
     const startX: number = centerX - totalWidth / 2;
 
     this.hoveredButton = null;
-    const mouse: MouseCoordinates = this.mouseListener.getMousePosition();
 
     for (let i: number = 0; i < buttons.length; i++) {
       const x: number = startX + i * (buttonWidth + gap);
       const y: number = buttonY;
+      const rect: Rect = { x, y, width: buttonWidth, height: buttonHeight };
 
       const required: number | undefined = trackRequirements[i];
       const unlocked: boolean = required !== undefined && cups >= required;
 
-      const isHover: boolean =
-        unlocked &&
-        mouse.x >= x &&
-        mouse.x <= x + buttonWidth &&
-        mouse.y >= y &&
-        mouse.y <= y + buttonHeight;
+      const isHover: boolean = unlocked && this.isMouseOver(rect);
 
       if (isHover) {
         this.hoveredButton = i;
@@ -195,23 +190,12 @@ export default class SceneTrackSelection extends Scene {
       // Locked = transparent
       ctx.globalAlpha = unlocked ? 1 : 0.4;
 
-      // Hoveranimation
-      const scale: number = isHover ? 1.1 : 1;
-      const w: number = buttonWidth * scale;
-      const h: number = buttonHeight * scale;
-
       const img: HTMLImageElement | undefined = buttons[i];
       if (!img) {
         continue;
       }
 
-      ctx.drawImage(
-        img,
-        x - (w - buttonWidth) / 2,
-        y - (h - buttonHeight) / 2,
-        w,
-        h
-      );
+      this.drawButton(ctx, img, rect, isHover);
 
       // Locked text
       if (!unlocked) {
