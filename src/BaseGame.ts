@@ -248,6 +248,7 @@ export default class BaseGame extends Game {
     }
 
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.canvas.style.cursor = 'default';
 
     if (this.currentScene instanceof RacetrackScene) {
       ctx.save();

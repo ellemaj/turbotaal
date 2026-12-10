@@ -1,9 +1,9 @@
 import KeyListener from '../KeyListener.js';
-import MouseListener from '../MouseListener.js';
+import MouseListener, { MouseCoordinates } from '../MouseListener.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
 
-type Rect = {
+export type Rect = {
   x: number;
   y: number;
   width: number;
@@ -132,18 +132,54 @@ export default abstract class Scene{
       return;
     }
 
-    const rect: Rect = this.getBackButtonRect();
-    const scale: number = this.isBackHover ? 1.1 : 1;
+    this.drawButton(ctx, this.backButton, this.getBackButtonRect(), this.isBackHover);
+  }
 
+  /**
+   * Checks if the mouse is inside the given area
+   *
+   * @param rect the area of the button
+   * @returns true when the mouse is over the area
+   */
+  protected isMouseOver(rect: Rect): boolean {
+    const mouse: MouseCoordinates = this.mouseListener.getMousePosition();
+
+    return mouse.x >= rect.x &&
+      mouse.x <= rect.x + rect.width &&
+      mouse.y >= rect.y &&
+      mouse.y <= rect.y + rect.height;
+  }
+
+  /**
+   * Draws a button that grows and shows a pointer cursor while hovered
+   *
+   * @param ctx the context to draw on
+   * @param image the button image
+   * @param rect the area of the button without hover
+   * @param hovered whether the mouse is over the button
+   */
+  protected drawButton(
+    ctx: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    rect: Rect,
+    hovered: boolean
+  ): void {
+    const scale: number = hovered ? 1.1 : 1;
     const w: number = rect.width * scale;
     const h: number = rect.height * scale;
 
+    // Grow from the center, so the button stays in place
     ctx.drawImage(
-      this.backButton,
+      image,
       rect.x - (w - rect.width) / 2,
       rect.y - (h - rect.height) / 2,
       w,
       h
     );
+
+    // BaseGame resets the cursor every frame, so it only stays a pointer while hovered
+    if (hovered) {
+      this.canvas.style.cursor = 'pointer';
+    }
   }
 };
