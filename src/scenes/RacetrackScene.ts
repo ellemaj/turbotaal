@@ -6,7 +6,6 @@ import RaceResult from '../data/RaceResult.js';
 import Vector2 from '../Vector2.js';
 import Stopwatch from '../Stopwatch.js';
 import KeyListener from '../KeyListener.js';
-import MouseListener from '../MouseListener.js';
 import Car from '../Car.js';
 import Answer from '../Answer.js';
 import Grid from '../Grid.js';
@@ -290,11 +289,8 @@ export default abstract class RacetrackScene extends Scene {
    * Processes the input
    *
    * @param keyListener the keylistener that is being used
-   * @param mouseListener the mouselistener that is being used
    */
-  public override processInput(keyListener: KeyListener,
-    mouseListener: MouseListener
-  ): void {
+  public override processInput(keyListener: KeyListener): void {
     this.processCarInput(keyListener);
 
     // Timer start
@@ -306,10 +302,7 @@ export default abstract class RacetrackScene extends Scene {
     }
 
     // Update the pausebutton
-    this.updatePauseButton(
-      mouseListener.getMousePosition(),
-      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updatePauseButton();
   }
 
   /**
@@ -639,10 +632,7 @@ export default abstract class RacetrackScene extends Scene {
    ***
    * To scale the button: (this.pauseScale = ...)
    ***
-   * In processInput: this.updatePauseButton(
-   * mouseListener.getMousePosition(),
-   * mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-   * );
+   * In processInput: this.updatePauseButton();
    ***
    * In render: this.renderPauseButton(ctx);
    ***
@@ -664,20 +654,14 @@ export default abstract class RacetrackScene extends Scene {
     };
   }
 
-  protected updatePauseButton(mouse: { x: number; y: number }, mousePressed: boolean): void {
+  protected updatePauseButton(): void {
     if (!this.showPauseButton) {
       return;
     }
 
-    const rect: Rect = this.getPauseButtonRect();
+    this.isPauseHover = this.isMouseOver(this.getPauseButtonRect());
 
-    this.isPauseHover =
-      mouse.x >= rect.x &&
-      mouse.x <= rect.x + rect.width &&
-      mouse.y >= rect.y &&
-      mouse.y <= rect.y + rect.height;
-
-    if (mousePressed && this.isPauseHover) {
+    if (this.mouseClicked && this.isPauseHover) {
       this.pauseClicked = true;
     }
   }

@@ -3,7 +3,6 @@ import SceneTrackSelection from './SceneTrackSelection.js';
 import SceneStart from './SceneStart.js';
 import SceneTutorial from './SceneTutorial.js';
 import KeyListener from '../KeyListener.js';
-import MouseListener from '../MouseListener.js';
 import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import PlayerData from '../data/PlayerData.js';
@@ -75,7 +74,7 @@ export default class ScenePause extends Scene {
   private isTutotialButtonPressed(): boolean {
     const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToTutorial = true;
       return true;
     }

@@ -25,9 +25,12 @@ export default abstract class Scene{
 
   protected posY: number;
 
-  protected mouseListener: MouseListener;
-
   protected canvas: HTMLCanvasElement;
+
+  // Mouse state of the current frame, set by handleInput
+  protected mousePosition: MouseCoordinates = { x: 0, y: 0 };
+
+  protected mouseClicked: boolean = false;
 
   protected turboToken: HTMLImageElement;
 
@@ -57,7 +60,6 @@ export default abstract class Scene{
     this.scale = 1;
     this.posX = 0;
     this.posY = 0;
-    this.mouseListener = new MouseListener(canvas, true);
     this.canvas = canvas;
     this.turboToken = CanvasRenderer.loadNewImage('./assets/sprites/turbotoken.png');
     this.turboCup = CanvasRenderer.loadNewImage('./assets/sprites/turbocup.png');
@@ -68,9 +70,21 @@ export default abstract class Scene{
     this.backScale = 1;
   }
 
-  public abstract processInput(
-    keyListener: KeyListener,
-    mouseListener: MouseListener): void;
+  /**
+   * Reads the mouse once per frame, then lets the scene process its input.
+   * buttonPressed() only returns true on its first call per click, so the
+   * buttons of a scene must share this one result instead of asking themselves.
+   *
+   * @param keyListener the keylistener of the game
+   * @param mouseListener the mouselistener of the game
+   */
+  public handleInput(keyListener: KeyListener, mouseListener: MouseListener): void {
+    this.mousePosition = mouseListener.getMousePosition();
+    this.mouseClicked = mouseListener.buttonPressed(MouseListener.BUTTON_LEFT);
+    this.processInput(keyListener);
+  }
+
+  protected abstract processInput(keyListener: KeyListener): void;
 
   public abstract update(delta: number): void;
 
@@ -84,10 +98,7 @@ export default abstract class Scene{
    ***
    * In the constructor of the scene: this.showBackButton = true; (For scaling; this.backScale = ..)
    ***
-   * In processInput: this.updateBackButton(
-   * mouseListener.getMousePosition(),
-   * mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-   * );
+   * In processInput: this.updateBackButton();
    ***
    * In render: this.renderBackButton(ctx);
    ***
@@ -109,20 +120,14 @@ export default abstract class Scene{
     };
   }
 
-  protected updateBackButton(mouse: { x: number; y: number }, mousePressed: boolean): void {
+  protected updateBackButton(): void {
     if (!this.showBackButton) {
       return;
     }
 
-    const rect: Rect = this.getBackButtonRect();
+    this.isBackHover = this.isMouseOver(this.getBackButtonRect());
 
-    this.isBackHover =
-    mouse.x >= rect.x &&
-    mouse.x <= rect.x + rect.width &&
-    mouse.y >= rect.y &&
-    mouse.y <= rect.y + rect.height;
-
-    if (mousePressed && this.isBackHover) {
+    if (this.mouseClicked && this.isBackHover) {
       this.backClicked = true;
     }
   }
@@ -142,7 +147,7 @@ export default abstract class Scene{
    * @returns true when the mouse is over the area
    */
   protected isMouseOver(rect: Rect): boolean {
-    const mouse: MouseCoordinates = this.mouseListener.getMousePosition();
+    const mouse: MouseCoordinates = this.mousePosition;
 
     return mouse.x >= rect.x &&
       mouse.x <= rect.x + rect.width &&

@@ -21,7 +21,7 @@ export default class BaseGame extends Game {
     this.canvas.width = window.innerWidth;
 
     this.keyListener = new KeyListener();
-    this.mouseListener = new MouseListener(canvas);
+    this.mouseListener = new MouseListener(canvas, true);
 
     this.currentScene = new SceneStart(
       new Vector2(this.canvas.width, this.canvas.height),
@@ -48,7 +48,7 @@ export default class BaseGame extends Game {
    */
   public processInput(): void {
     // Let the current scene process the input
-    this.currentScene.processInput(this.keyListener, this.mouseListener);
+    this.currentScene.handleInput(this.keyListener, this.mouseListener);
   }
 
   /**

@@ -1,6 +1,5 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
 import Scene from './Scene.js';
 import PlayerData from '../data/PlayerData.js';
@@ -64,12 +63,8 @@ export default class SceneGarage extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
-  public override processInput(
-    keyListener: KeyListener,
-    mouseListener: MouseListener,
-  ): void {
+  public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
       this.goBack = true;
     }
@@ -101,10 +96,7 @@ export default class SceneGarage extends Scene {
       }
     }
 
-    this.updateBackButton(
-      mouseListener.getMousePosition(),
-      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updateBackButton();
   }
 
   public override getNextScene(): Scene | null {

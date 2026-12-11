@@ -1,6 +1,5 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
 import Scene, { Rect } from './Scene.js';
 import SceneTrackSelection from './SceneTrackSelection.js';
@@ -141,7 +140,7 @@ export default class SceneStart extends Scene {
     const isClicked: boolean = this.isMouseOver(this.getStartButtonRect());
 
     // Change the scene to trackselection when the startbutton is pressed
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToTrackSelection = true;
       return true;
     }
@@ -156,7 +155,7 @@ export default class SceneStart extends Scene {
 
     const isClicked: boolean = this.isMouseOver(this.getShopButtonRect());
 
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToShop = true;
       return true;
     }
@@ -171,7 +170,7 @@ export default class SceneStart extends Scene {
 
     const isClicked: boolean = this.isMouseOver(this.getGarageButtonRect());
 
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToGarage = true;
       return true;
     }
@@ -186,7 +185,7 @@ export default class SceneStart extends Scene {
 
     const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToTutorial = true;
       return true;
     }

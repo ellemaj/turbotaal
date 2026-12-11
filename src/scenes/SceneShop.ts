@@ -1,6 +1,5 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
 import Scene, { Rect } from './Scene.js';
 import PlayerData from '../data/PlayerData.js';
@@ -64,7 +63,7 @@ export default class SceneShop extends Scene {
 
     const isClicked: boolean = this.isMouseOver(this.getSkinsButtonRect());
 
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToSkins = true;
       return true;
     }
@@ -89,22 +88,15 @@ export default class SceneShop extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
-  public override processInput(
-    keyListener: KeyListener,
-    mouseListener: MouseListener
-  ): void {
+  public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
       this.goBack = true;
     } else if (keyListener.keyPressed(KeyListener.KEY_S)) {
       this.goToSkins = true;
     }
 
-    this.updateBackButton(
-      mouseListener.getMousePosition(),
-      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updateBackButton();
   }
 
   public override getNextScene(): Scene | null {

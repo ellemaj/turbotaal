@@ -7,7 +7,6 @@ import Racetrack3 from './Racetrack3.js';
 import SceneStart from './SceneStart.js';
 import Scene, { Rect } from './Scene.js';
 import PlayerData from '../data/PlayerData.js';
-import MouseListener from '../MouseListener.js';
 
 export default class SceneTrackSelection extends Scene {
   // Number of TurboCups needed to unlock the racetrack
@@ -62,7 +61,7 @@ export default class SceneTrackSelection extends Scene {
    *
    * @param keyListener Looks if the key is being pressed
    */
-  public override processInput(keyListener: KeyListener, mouseListener: MouseListener): void {
+  public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_1)) {
       this.raceTrack1 = true;
     } else if (keyListener.keyPressed(KeyListener.KEY_2) && this.isTrackUnlocked(1)) {
@@ -73,13 +72,10 @@ export default class SceneTrackSelection extends Scene {
       this.goBack = true;
     }
 
-    this.updateBackButton(
-      this.mouseListener.getMousePosition(),
-      this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updateBackButton();
 
     // Mouseclick
-    if (mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (this.mouseClicked) {
       if (this.hoveredButton === 0) {
         this.raceTrack1 = true;
       } else if (this.hoveredButton === 1 && this.isTrackUnlocked(1)) {
