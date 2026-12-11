@@ -43,10 +43,20 @@ export default class Stopwatch {
   }
 
   public getFormatted(): string {
-    const totalSeconds: number = this.elapsed / 1000;
+    return Stopwatch.format(this.elapsed);
+  }
+
+  /**
+   * Formats a time as m:ss.mmm
+   *
+   * @param time the time in ms
+   * @returns the formatted time
+   */
+  public static format(time: number): string {
+    const totalSeconds: number = time / 1000;
     const minutes: number = Math.floor(totalSeconds / 60);
     const seconds: number = Math.floor(totalSeconds % 60);
-    const ms: number = Math.floor(this.elapsed % 1000);
+    const ms: number = Math.floor(time % 1000);
 
     return `${minutes}:${seconds.toString().padStart(2, '0')}.${ms
       .toString()
