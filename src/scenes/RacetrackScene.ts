@@ -37,12 +37,6 @@ type Rect = {
 export default abstract class RacetrackScene extends Scene {
   private laps: number = 0;
 
-  private get maxLaps(): number {
-    void this.boardSize; // Dummy to fix ES-Lint error
-
-    return PlayerData.getMaxLaps();
-  }
-
   protected pause: boolean;
 
   protected totalTime: number;
@@ -167,7 +161,7 @@ export default abstract class RacetrackScene extends Scene {
    * you'll need to code: racetrack1.addLap();
    */
   public addLap(): void {
-    if (this.laps < this.maxLaps) {
+    if (this.laps < PlayerData.getMaxLaps()) {
       this.laps += 1;
     }
   }
@@ -176,16 +170,12 @@ export default abstract class RacetrackScene extends Scene {
     return this.laps;
   }
 
-  public getMaxLaps(): number {
-    return this.maxLaps;
-  }
-
   /**
    * Looks if the player is finished
    * @returns true or false, depends if the player is finished
    */
   public isFinished(): boolean {
-    return this.laps >= this.maxLaps;
+    return this.laps >= PlayerData.getMaxLaps();
   }
 
   public getCar(): Car {
@@ -567,7 +557,7 @@ export default abstract class RacetrackScene extends Scene {
     ctx.fillStyle = 'black';
     ctx.font = '30px Arial';
     ctx.textAlign = 'left';
-    ctx.fillText(`Laps: ${this.getLaps()} / ${this.getMaxLaps()}`, 25, 40);
+    ctx.fillText(`Laps: ${this.getLaps()} / ${PlayerData.getMaxLaps()}`, 25, 40);
   }
 
   /**
