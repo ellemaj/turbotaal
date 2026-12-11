@@ -58,8 +58,6 @@ export default class BaseGame extends Game {
    * @returns true if the game should continue
    */
   public update(delta: number): boolean {
-    this.processInput();
-
     this.currentScene.update(delta);
 
     // Change scenes
