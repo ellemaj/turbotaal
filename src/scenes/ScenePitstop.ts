@@ -99,7 +99,7 @@ export default class ScenePitstop extends Scene {
   public override update(delta: number): void {
     if (this.currentDialogueIndex >= this.dialogue.length) {
       this.state = 'questions'; // Change the state to questions when the dialogue is done
-      this.previousScene.update(delta); // Only update racetrack when the dialogue is done
+      this.previousScene.updateTimer(delta); // Only run the race clock when the dialogue is done
     }
     if (this.state == 'questions') {
       this.previousScene.getCar().getHealth().heal(100);

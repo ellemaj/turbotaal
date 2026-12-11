@@ -8,6 +8,7 @@ import Stopwatch from '../Stopwatch.js';
 import KeyListener from '../KeyListener.js';
 import MouseListener from '../MouseListener.js';
 import Car from '../Car.js';
+import Answer from '../Answer.js';
 import Grid from '../Grid.js';
 import Question from '../Question.js';
 import PlayerData from '../data/PlayerData.js';
@@ -76,10 +77,6 @@ export default abstract class RacetrackScene extends Scene {
 
   protected passedCheckpoints: Set<number> = new Set();
 
-  protected worldWidth: number = this.canvas.width * 2;
-
-  protected worldHeight: number = this.canvas.height * 2;
-
   protected grid: Grid;
 
   protected trackBackground: HTMLImageElement = new Image();
@@ -96,6 +93,22 @@ export default abstract class RacetrackScene extends Scene {
 
   protected pauseClicked: boolean = false;
 
+  private lastMessage: string | null = null;
+
+  private lastMessageTTL: number = 0; // seconds to show message
+
+  private answerLocked: boolean = false; // prevent answering while waiting
+
+  private effectTimer: number = 0; // seconds remaining for temporary effect
+
+  private savedMaxSpeed: number = 0.16;
+
+  private savedTurnSpeed: number = 4;
+
+  private showCorrectAnswer: boolean = false;
+
+  private correctAnswerIndex: number = -1;
+
   public constructor(boardSize: Vector2, canvas: HTMLCanvasElement, grid: Grid) {
     super(boardSize, canvas);
 
@@ -105,7 +118,8 @@ export default abstract class RacetrackScene extends Scene {
     this.pause = false;
     this.pitstop = false;
     this.pitstops = 0;
-    this.camera = new Camera(canvas.width, canvas.height, this.worldWidth, this.worldHeight);
+    // All track images are 1920x1280
+    this.camera = new Camera(canvas.width, canvas.height, 1920, 1280, 1.8);
     this.totalTime = 0;
     this.pitstopPenaltyTime = 0;
 
@@ -181,14 +195,6 @@ export default abstract class RacetrackScene extends Scene {
 
   public getCar(): Car {
     return this.car;
-  }
-
-  public getCanvas(): HTMLCanvasElement {
-    return this.canvas;
-  }
-
-  public getQuestion(): Question {
-    return this.question;
   }
 
   private resetLaps(): void {
@@ -274,14 +280,6 @@ export default abstract class RacetrackScene extends Scene {
     return this.trackBackground;
   }
 
-  public getAnswerBoxes(): AnswerBox[] {
-    return this.answerBoxes;
-  }
-
-  public getGrid(): Grid {
-    return this.grid;
-  }
-
   protected abstract getTrackId(): string;
 
   protected abstract getAnswerBoxSpawns(): AnswerBoxSpawn[];
@@ -328,9 +326,11 @@ export default abstract class RacetrackScene extends Scene {
       return;
     }
 
+    this.checkAnswerBoxes();
+
     this.checkTriggers(); //for the lapcount
 
-    this.stopwatch.update(delta);
+    this.updateTimer(delta);
 
     if (this.pauseClicked) {
       this.pause = true;
@@ -345,11 +345,93 @@ export default abstract class RacetrackScene extends Scene {
       this.totalTime = this.stopwatch.getTime();
       PlayerData.submitTime(this.getTrackId(), this.totalTime);
     }
+
+    this.car.update(delta, this.canvas, this.grid, this.answerBoxes);
+    this.camera.follow(this.car.getPosition());
+
+    this.updateAnswerFeedback(delta);
+  }
+
+  /**
+   * Only runs the race clock. The pitstop uses this, because the clock keeps
+   * running there while the car stands still.
+   *
+   * @param delta elapsed time
+   */
+  public updateTimer(delta: number): void {
+    this.stopwatch.update(delta);
+  }
+
+  // Answers the question when the car drives through one of the answerboxes
+  private checkAnswerBoxes(): void {
+    if (this.answerLocked) {
+      return;
+    }
+
+    if (this.car.getCollisionBox1()) {
+      this.answerQuestion(0);
+    }
+    if (this.car.getCollisionBox2()) {
+      this.answerQuestion(1);
+    }
+    if (this.car.getCollisionBox3()) {
+      this.answerQuestion(2);
+    }
+  }
+
+  // A right answer makes the car faster for a moment, a wrong one slower
+  private answerQuestion(index: number): void {
+    const correct: boolean = this.question.checkAnswerAt(index);
+    this.lastMessage = correct ? 'Correct!' : 'Fout';
+    this.lastMessageTTL = 2;
+    this.answerLocked = true;
+    this.effectTimer = 1.75;
+
+    if (correct) {
+      this.car.maxSpeed = this.savedMaxSpeed + 0.075;
+      this.car.turnSpeed = this.savedTurnSpeed - 0.5;
+    } else {
+      this.showCorrectAnswer = true;
+      this.correctAnswerIndex = this.question.getCorrectAnswerIndex();
+      this.car.maxSpeed = this.savedMaxSpeed - 0.075;
+      this.car.turnSpeed = this.savedTurnSpeed + 0.5;
+    }
+  }
+
+  // Counts down the message and the speed effect, then asks the next question
+  private updateAnswerFeedback(delta: number): void {
+    if (this.lastMessageTTL > 0) {
+      this.lastMessageTTL -= delta / 1000;
+      if (this.lastMessageTTL <= 0) {
+        this.lastMessage = null;
+        this.lastMessageTTL = 0;
+      }
+    }
+
+    if (this.effectTimer > 0) {
+      this.effectTimer -= delta / 1000;
+      if (this.effectTimer <= 0) {
+        this.showCorrectAnswer = false;
+        this.correctAnswerIndex = -1;
+        this.car.maxSpeed = this.savedMaxSpeed;
+        this.car.turnSpeed = this.savedTurnSpeed;
+
+        this.loadRandomQuestion();
+        this.question.setPosition(this.canvas.width / 2, 100);
+
+        this.effectTimer = 0;
+        this.answerLocked = false;
+        this.lastMessage = null;
+        this.lastMessageTTL = 0;
+      }
+    }
   }
 
   public override getNextScene(): Scene | null {
     if (this.pause) {
       this.pause = false;
+      // The pause scene draws this race behind it, so the button must not look hovered
+      this.isPauseHover = false;
       return new ScenePause(this.boardSize, this.canvas, this);
     }
 
@@ -390,7 +472,7 @@ export default abstract class RacetrackScene extends Scene {
   }
 
   /**
-   * Renders the track and the answerboxes
+   * Renders the track through the camera, and the HUD on top of it
    *
    * @param canvas the canvas it needs to be rendered on
    */
@@ -400,14 +482,17 @@ export default abstract class RacetrackScene extends Scene {
       return;
     }
 
+    ctx.save();
+    this.camera.apply(ctx);
+
     // Renders the background
     ctx.drawImage(this.background, 0, 0);
 
     for (const box of this.answerBoxes) {
       CanvasRenderer.drawAnswerBox(
         canvas,
-        box.x - this.camera.position.x,
-        box.y - this.camera.position.y,
+        box.x,
+        box.y,
         box.width,
         box.height,
         'gold',
@@ -416,12 +501,88 @@ export default abstract class RacetrackScene extends Scene {
         '20px Arial'
       );
     }
+
+    this.car.render(canvas);
+
+    // After the restore everything is drawn on the screen instead of on the map
+    ctx.restore();
+
+    this.renderHud(ctx);
+  }
+
+  private renderHud(ctx: CanvasRenderingContext2D): void {
+    this.question.draw(this.canvas);
+    this.renderAnswerFeedback();
+    this.renderPauseButton(ctx);
+    this.renderLapcount();
+    this.renderTimer();
+    this.renderHealthBar(ctx);
+  }
+
+  // Shows correct or wrong, and the right answer after a wrong one
+  private renderAnswerFeedback(): void {
+    if (this.showCorrectAnswer && this.correctAnswerIndex !== -1) {
+      const answer: Answer | undefined = this.question.getAnswerIndex(this.correctAnswerIndex);
+
+      if (answer) {
+        CanvasRenderer.writeText(
+          this.canvas,
+          `Juiste antwoord: ${answer.getText()}`,
+          this.canvas.width / 2,
+          220,
+          'center',
+          'Arial',
+          22,
+          '#4CAF50'
+        );
+      }
+    }
+
+    if (this.lastMessage) {
+      CanvasRenderer.writeText(
+        this.canvas,
+        this.lastMessage,
+        this.canvas.width / 2,
+        60,
+        'center',
+        'Arial', 36,
+        this.lastMessage === 'Correct!' ? 'green' : 'red'
+      );
+    }
+  }
+
+  private renderHealthBar(ctx: CanvasRenderingContext2D): void {
+    const currentHealth: number = this.car.getHealth().getHealth();
+    const maxHealth: number = 100;
+    const healthWidth: number = 0.1 * (this.canvas.width);
+    const healthHeight: number = 0.02 * (this.canvas.height);
+    const posX: number = 0.90 * (this.canvas.width);
+    const posY: number = 0.10 * (this.canvas.height);
+    ctx.fillStyle = '#f2f2f2';
+    ctx.fillRect(posX, posY, healthWidth, healthHeight);
+
+    // if statements to check which healthbar and text
+    if (currentHealth > 70) {
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(posX, posY, currentHealth / maxHealth * healthWidth, healthHeight);
+      CanvasRenderer.writeText(this.canvas, 'Je auto is heel!', posX + (0.05 * this.canvas.width), posY - (0.01 * this.canvas.height), 'center', 'Arial', 24, '#f5f5f5');
+    }
+    if (currentHealth < 70 && currentHealth > 43) {
+      ctx.fillStyle = '#fbc02d';
+      ctx.fillRect(posX, posY, currentHealth / maxHealth * healthWidth, healthHeight);
+      CanvasRenderer.writeText(this.canvas, 'Je auto heeft lichte schade', posX + (0.03 * this.canvas.width), posY - (0.01 * this.canvas.height), 'center', 'Arial', 24, '#f5f5f5');
+    }
+    if (currentHealth < 43 && currentHealth > 20) {
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(posX, posY, currentHealth / maxHealth * healthWidth, healthHeight);
+      CanvasRenderer.writeText(this.canvas, 'Je auto is bijna kapot, bereid je voor op de pitstop!', posX - (0.03 * this.canvas.width), posY - (0.01 * this.canvas.height), 'center', 'Arial', 24, '#f5f5f5');
+    }
   }
 
   /**
    * Render the lapcount in the left corner of the screen
    */
-  public renderLapcount(): void {
+  private renderLapcount(): void {
     const ctx: CanvasRenderingContext2D | null = this.canvas.getContext('2d');
     if (!ctx) {
       return;
@@ -435,7 +596,7 @@ export default abstract class RacetrackScene extends Scene {
   /**
    * Render the stopwatch in the right corner of the screen
    */
-  public renderTimer(): void {
+  private renderTimer(): void {
     const ctx: CanvasRenderingContext2D | null = this.canvas.getContext('2d');
     if (!ctx) {
       return;
@@ -474,7 +635,10 @@ export default abstract class RacetrackScene extends Scene {
   // Gets questiondata to ask said question
   public setQuestionData(data: QuestionData[]): void {
     this.questionData = data;
+    this.loadRandomQuestion();
+  }
 
+  private loadRandomQuestion(): void {
     if (this.questionData.length > 0) {
       const randomIndex: number = Math.floor(Math.random() * this.questionData.length);
       const randomQuestion: QuestionData | undefined = this.questionData[randomIndex];
@@ -540,7 +704,7 @@ export default abstract class RacetrackScene extends Scene {
    * @param ctx canvasrenderingcontext2d
    * @returns /
    */
-  public renderPauseButton(ctx: CanvasRenderingContext2D): void {
+  protected renderPauseButton(ctx: CanvasRenderingContext2D): void {
     if (!this.showPauseButton) {
       return;
     }
