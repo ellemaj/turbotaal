@@ -42,8 +42,6 @@ export default class Racetrack1 extends RacetrackScene {
   }
 
   protected override getAnswerBoxSpawns(): AnswerBoxSpawn[] {
-    void this.boardSize; // Dummy to fix ES-Lint error
-
     return [
       { x: 160, y: 600, direction: 'horizontal' },
       { x: 1630, y: 375, direction: 'horizontal' },
@@ -56,8 +54,6 @@ export default class Racetrack1 extends RacetrackScene {
    * @returns race1
    */
   protected override getTrackId(): string {
-    void this.boardSize; // Dummy to fix ES-Lint error
-
     return 'race1';
   }
 }
