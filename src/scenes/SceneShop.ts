@@ -2,7 +2,6 @@ import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
 import KeyListener from '../KeyListener.js';
 import Scene, { Rect } from './Scene.js';
-import PlayerData from '../data/PlayerData.js';
 import SceneStart from './SceneStart.js';
 import SceneGarage from './SceneGarage.js';
 
@@ -164,28 +163,7 @@ export default class SceneShop extends Scene {
       currentY += 40 + spacing;
     }
 
-    // Render the turboTokens
-    const padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 120,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
+    this.renderTurboTokens(ctx);
 
     // Render the back button
     this.renderBackButton(ctx);

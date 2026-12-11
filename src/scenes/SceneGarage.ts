@@ -116,28 +116,7 @@ export default class SceneGarage extends Scene {
     }
     ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
 
-    // Render the turboTokens
-    const padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 160,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 115,
-      padding + 4
-    );
+    this.renderTurboTokens(ctx);
 
     // Render the skin preview
     const skin: CarSkin = getCarSkin(PlayerData.getSkinIndex());

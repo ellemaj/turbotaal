@@ -5,7 +5,6 @@ import SceneTutorial from './SceneTutorial.js';
 import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
-import PlayerData from '../data/PlayerData.js';
 
 export default class ScenePause extends Scene {
   private previousScene: Scene;
@@ -204,51 +203,8 @@ export default class ScenePause extends Scene {
       menuColor
     );
 
-    // Render the turboTokens
-    let padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 120,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
-
-    // Render the turboCups
-    padding = 60;
-    const cupSize: number = 32;
-
-    ctx.drawImage(
-      this.turboCup,
-      canvas.width - 120,
-      padding,
-      cupSize,
-      cupSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboCups().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
+    this.renderTurboTokens(ctx);
+    this.renderTurboCups(ctx, 60);
 
     // Render tutorialbutton
     const tutorialRect: Rect = this.getTutorialButtonRect();

@@ -203,28 +203,7 @@ export default class SceneTrackSelection extends Scene {
       ctx.globalAlpha = 1;
     }
 
-    // Render the turbocups
-    const padding: number = 20;
-    const cupSize: number = 40;
-
-    ctx.drawImage(
-      this.turboCup,
-      canvas.width - 120,
-      padding,
-      cupSize,
-      cupSize
-    );
-
-    ctx.font = '30px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboCups().toString(),
-      canvas.width - 65,
-      padding + 8
-    );
+    this.renderTurboCups(ctx);
 
     this.renderBackButton(ctx);
   }

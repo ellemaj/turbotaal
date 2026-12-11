@@ -2,6 +2,7 @@ import KeyListener from '../KeyListener.js';
 import MouseListener, { MouseCoordinates } from '../MouseListener.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
+import PlayerData from '../data/PlayerData.js';
 
 export type Rect = {
   x: number;
@@ -138,6 +139,43 @@ export default abstract class Scene{
     }
 
     this.drawButton(ctx, this.backButton, this.getBackButtonRect(), this.isBackHover);
+  }
+
+  /**
+   * Draws the amount of TurboTokens in the top right corner
+   *
+   * @param ctx the context to draw on
+   * @param y the top of the counter
+   */
+  protected renderTurboTokens(ctx: CanvasRenderingContext2D, y: number = 20): void {
+    this.renderCounter(ctx, this.turboToken, PlayerData.getTurboTokens(), y);
+  }
+
+  /**
+   * Draws the amount of TurboCups in the top right corner
+   *
+   * @param ctx the context to draw on
+   * @param y the top of the counter
+   */
+  protected renderTurboCups(ctx: CanvasRenderingContext2D, y: number = 20): void {
+    this.renderCounter(ctx, this.turboCup, PlayerData.getTurboCups(), y);
+  }
+
+  private renderCounter(
+    ctx: CanvasRenderingContext2D,
+    icon: HTMLImageElement,
+    amount: number,
+    y: number
+  ): void {
+    const iconSize: number = 32;
+
+    ctx.drawImage(icon, this.canvas.width - 120, y, iconSize, iconSize);
+
+    ctx.font = '24px Arial';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(amount.toString(), this.canvas.width - 80, y + 5);
   }
 
   /**
