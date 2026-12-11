@@ -13,7 +13,11 @@ export default class Car extends CanvasItem {
 
   private scale: number = 0.28; // Scaling for the car (0.28 is standard)
 
-  public maxSpeed: number = 0.16;
+  private static readonly BASE_MAX_SPEED: number = 0.16;
+
+  private static readonly BASE_TURN_SPEED: number = 4;
+
+  private maxSpeed: number = Car.BASE_MAX_SPEED;
 
   public movingLeft: boolean = false;
 
@@ -23,7 +27,8 @@ export default class Car extends CanvasItem {
 
   public movingDown: boolean = false;
 
-  public turnSpeed: number = 4;
+  // A higher turnSpeed means slower steering
+  private turnSpeed: number = Car.BASE_TURN_SPEED;
 
   public pitstopTriggered: boolean = false;
 
@@ -40,11 +45,7 @@ export default class Car extends CanvasItem {
 
   private health: Health;
 
-  private collisionBox1: boolean = false;
-
-  private collisionBox2: boolean = false;
-
-  private collisionBox3: boolean = false;
+  private hitAnswerIndex: number | null = null;
 
   private hitBoxShrink: number = 19.04;
 
@@ -179,6 +180,7 @@ export default class Car extends CanvasItem {
     }
 
     // Check collisions for the answerboxes
+    this.hitAnswerIndex = null;
     for (const box of answerBoxes) {
       const boxLeft: number = box.x;
       const boxRight: number = box.x + box.width;
@@ -192,20 +194,8 @@ export default class Car extends CanvasItem {
         bottom > boxTop;
 
       if (intersects) {
-        // If the car intersects with one of the answerboxes, set that one on true
-        if (box.index === 0) {
-          this.collisionBox1 = true;
-          // Wait 50ms, then set the collisionbox to false
-          setTimeout(() => this.collisionBox1 = false, 50);
-        }
-        if (box.index === 1) {
-          this.collisionBox2 = true;
-          setTimeout(() => this.collisionBox2 = false, 50);
-        }
-        if (box.index === 2) {
-          this.collisionBox3 = true;
-          setTimeout(() => this.collisionBox3 = false, 50);
-        }
+        this.hitAnswerIndex = box.index;
+        break;
       }
     }
   }
@@ -273,15 +263,36 @@ export default class Car extends CanvasItem {
     };
   }
 
-  public getCollisionBox1(): boolean {
-    return this.collisionBox1;
+  /**
+   * The answerbox the car drove through during the last update
+   *
+   * @returns the index of the answer (0, 1 or 2), or null when no box was hit
+   */
+  public getHitAnswerIndex(): number | null {
+    return this.hitAnswerIndex;
   }
 
-  public getCollisionBox2(): boolean {
-    return this.collisionBox2;
+  /**
+   * Makes the car faster and steer quicker, as a reward for a right answer
+   */
+  public applyBoost(): void {
+    this.maxSpeed = Car.BASE_MAX_SPEED + 0.075;
+    this.turnSpeed = Car.BASE_TURN_SPEED - 0.5;
   }
 
-  public getCollisionBox3(): boolean {
-    return this.collisionBox3;
+  /**
+   * Makes the car slower and steer slower, after a wrong answer
+   */
+  public applyPenalty(): void {
+    this.maxSpeed = Car.BASE_MAX_SPEED - 0.075;
+    this.turnSpeed = Car.BASE_TURN_SPEED + 0.5;
+  }
+
+  /**
+   * Removes a boost or penalty
+   */
+  public resetHandling(): void {
+    this.maxSpeed = Car.BASE_MAX_SPEED;
+    this.turnSpeed = Car.BASE_TURN_SPEED;
   }
 }

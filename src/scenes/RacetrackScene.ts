@@ -101,10 +101,6 @@ export default abstract class RacetrackScene extends Scene {
 
   private effectTimer: number = 0; // seconds remaining for temporary effect
 
-  private savedMaxSpeed: number = 0.16;
-
-  private savedTurnSpeed: number = 4;
-
   private showCorrectAnswer: boolean = false;
 
   private correctAnswerIndex: number = -1;
@@ -326,8 +322,6 @@ export default abstract class RacetrackScene extends Scene {
       return;
     }
 
-    this.checkAnswerBoxes();
-
     this.checkTriggers(); //for the lapcount
 
     this.updateTimer(delta);
@@ -349,6 +343,7 @@ export default abstract class RacetrackScene extends Scene {
     this.car.update(delta, this.canvas, this.grid, this.answerBoxes);
     this.camera.follow(this.car.getPosition());
 
+    this.checkAnswerBoxes();
     this.updateAnswerFeedback(delta);
   }
 
@@ -364,18 +359,10 @@ export default abstract class RacetrackScene extends Scene {
 
   // Answers the question when the car drives through one of the answerboxes
   private checkAnswerBoxes(): void {
-    if (this.answerLocked) {
-      return;
-    }
+    const hitIndex: number | null = this.car.getHitAnswerIndex();
 
-    if (this.car.getCollisionBox1()) {
-      this.answerQuestion(0);
-    }
-    if (this.car.getCollisionBox2()) {
-      this.answerQuestion(1);
-    }
-    if (this.car.getCollisionBox3()) {
-      this.answerQuestion(2);
+    if (!this.answerLocked && hitIndex !== null) {
+      this.answerQuestion(hitIndex);
     }
   }
 
@@ -388,13 +375,11 @@ export default abstract class RacetrackScene extends Scene {
     this.effectTimer = 1.75;
 
     if (correct) {
-      this.car.maxSpeed = this.savedMaxSpeed + 0.075;
-      this.car.turnSpeed = this.savedTurnSpeed - 0.5;
+      this.car.applyBoost();
     } else {
       this.showCorrectAnswer = true;
       this.correctAnswerIndex = this.question.getCorrectAnswerIndex();
-      this.car.maxSpeed = this.savedMaxSpeed - 0.075;
-      this.car.turnSpeed = this.savedTurnSpeed + 0.5;
+      this.car.applyPenalty();
     }
   }
 
@@ -413,8 +398,7 @@ export default abstract class RacetrackScene extends Scene {
       if (this.effectTimer <= 0) {
         this.showCorrectAnswer = false;
         this.correctAnswerIndex = -1;
-        this.car.maxSpeed = this.savedMaxSpeed;
-        this.car.turnSpeed = this.savedTurnSpeed;
+        this.car.resetHandling();
 
         this.loadRandomQuestion();
         this.question.setPosition(this.canvas.width / 2, 100);
