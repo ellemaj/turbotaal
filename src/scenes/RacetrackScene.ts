@@ -1,4 +1,4 @@
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import ScenePause from './ScenePause.js';
 import ScenePitstop from './ScenePitstop.js';
 import SceneFinish from './SceneFinish.js';
@@ -25,13 +25,6 @@ export type QuestionData = {
   question: string,
   answers: string[];
   correct: number
-};
-
-type Rect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 };
 
 export default abstract class RacetrackScene extends Scene {
