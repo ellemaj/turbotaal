@@ -40,7 +40,9 @@ export default class SceneStart extends Scene {
 
   private startScale: number;
 
-  private tutorialScale: number;
+  private startX: number = 0;
+
+  private startY: number = 0;
 
   private shopX: number = 0;
 
@@ -66,15 +68,14 @@ export default class SceneStart extends Scene {
     this.logoScale = 0.5;
     this.scale = 0.6;
     this.startScale = 1;
-    this.tutorialScale = 1;
 
     this.logo.onload = (): void => {
       this.logoLoaded = true;
     };
 
     this.startButton.onload = (): void => {
-      this.posX = (this.canvas.width - this.startButton.width * this.startScale) / 2;
-      this.posY = (this.canvas.height - this.startButton.height * this.startScale) / 2;
+      this.startX = (this.canvas.width - this.startButton.width * this.startScale) / 2;
+      this.startY = (this.canvas.height - this.startButton.height * this.startScale) / 2;
       this.startButtonLoaded = true;
     };
 
@@ -93,8 +94,8 @@ export default class SceneStart extends Scene {
 
   private getStartButtonRect(): Rect {
     return {
-      x: this.posX,
-      y: this.posY,
+      x: this.startX,
+      y: this.startY,
       width: this.startButton.width * this.startScale,
       height: this.startButton.height * this.startScale,
     };
@@ -115,19 +116,6 @@ export default class SceneStart extends Scene {
       y: this.garageY,
       width: this.garageButton.width * this.scale,
       height: this.garageButton.height * this.scale,
-    };
-  }
-
-  private getTutorialButtonRect(): Rect {
-    const margin: number = 30;
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    return {
-      x: this.canvas.width - width - margin,
-      y: this.canvas.height - height - margin,
-      width,
-      height,
     };
   }
 
@@ -178,7 +166,7 @@ export default class SceneStart extends Scene {
   }
 
   // Looks if the tutorialbutton is pressed
-  private isTutotialButtonPressed(): boolean {
+  private isTutorialButtonPressed(): boolean {
     if (!this.tutorialButtonLoaded) {
       return false;
     }
@@ -200,7 +188,7 @@ export default class SceneStart extends Scene {
       this.isStartButtonClicked();
       this.isShopButtonClicked();
       this.isGarageButtonClicked();
-      this.isTutotialButtonPressed();
+      this.isTutorialButtonPressed();
     }
   }
 
@@ -208,7 +196,6 @@ export default class SceneStart extends Scene {
    * processinput
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
   public override processInput(
     keyListener: KeyListener
@@ -290,8 +277,8 @@ export default class SceneStart extends Scene {
       const width: number = this.startButton.width * this.startScale;
       const height: number = this.startButton.height * this.startScale;
 
-      this.posX = centerX - width / 2;
-      this.posY = currentY;
+      this.startX = centerX - width / 2;
+      this.startY = currentY;
 
       const rect: Rect = this.getStartButtonRect();
       this.drawButton(ctx, this.startButton, rect, this.isMouseOver(rect));

@@ -22,10 +22,6 @@ export default abstract class Scene{
 
   protected scale: number;
 
-  protected posX: number;
-
-  protected posY: number;
-
   protected canvas: HTMLCanvasElement;
 
   // Mouse state of the current frame, set by handleInput
@@ -59,8 +55,6 @@ export default abstract class Scene{
     this.walter = CanvasRenderer.loadNewImage('./assets/sprites/wasbeer1.png');
     this.cheeta = CanvasRenderer.loadNewImage('./assets/sprites/cheetah1.png');
     this.scale = 1;
-    this.posX = 0;
-    this.posY = 0;
     this.canvas = canvas;
     this.turboToken = CanvasRenderer.loadNewImage('./assets/sprites/turbotoken.png');
     this.turboCup = CanvasRenderer.loadNewImage('./assets/sprites/turbocup.png');
@@ -139,6 +133,24 @@ export default abstract class Scene{
     }
 
     this.drawButton(ctx, this.backButton, this.getBackButtonRect(), this.isBackHover);
+  }
+
+  /**
+   * Gives the area of the tutorial button in the bottom right corner
+   *
+   * @returns Rect
+   */
+  protected getTutorialButtonRect(): Rect {
+    const margin: number = 30;
+    const width: number = this.tutorialButton.width;
+    const height: number = this.tutorialButton.height;
+
+    return {
+      x: this.canvas.width - width - margin,
+      y: this.canvas.height - height - margin,
+      width,
+      height,
+    };
   }
 
   /**

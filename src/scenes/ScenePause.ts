@@ -17,8 +17,6 @@ export default class ScenePause extends Scene {
 
   private goToTutorial: boolean = false;
 
-  private tutorialScale: number = 1;
-
   public constructor(
     boardSize: Vector2,
     canvas: HTMLCanvasElement,
@@ -32,7 +30,6 @@ export default class ScenePause extends Scene {
    * Processes the input
    *
    * @param keyListener keylistener that is used
-   * @param mouseListener mouselistener that is used
    */
   public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
@@ -54,23 +51,10 @@ export default class ScenePause extends Scene {
    * @param delta time elapsed
    */
   public override update(): void {
-    this.isTutotialButtonPressed();
+    this.isTutorialButtonPressed();
   }
 
-  private getTutorialButtonRect(): Rect {
-    const margin: number = 30;
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    return {
-      x: this.canvas.width - width - margin,
-      y: this.canvas.height - height - margin,
-      width,
-      height,
-    };
-  }
-
-  private isTutotialButtonPressed(): boolean {
+  private isTutorialButtonPressed(): boolean {
     const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
     if (isClicked && this.mouseClicked) {
