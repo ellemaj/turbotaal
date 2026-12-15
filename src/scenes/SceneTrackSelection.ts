@@ -28,8 +28,6 @@ export default class SceneTrackSelection extends Scene {
 
   private logoScale: number;
 
-  private hoveredButton: number | null = null;
-
   public constructor(boardSize: Vector2, canvas: HTMLCanvasElement) {
     super(boardSize, canvas);
     this.raceTrack1 = false;
@@ -57,6 +55,32 @@ export default class SceneTrackSelection extends Scene {
   }
 
   /**
+   * Gives the area of a racetrack button, below the logo
+   *
+   * @param index the racetrack button (0, 1 or 2)
+   * @returns Rect
+   */
+  private getTrackButtonRect(index: number): Rect {
+    const gap: number = 60; // room between the buttons
+    const logoHeight: number = this.logo.height * this.logoScale;
+    const width: number = this.racetrack1Button.width * this.scale;
+    const height: number = this.racetrack1Button.height * this.scale;
+    const totalWidth: number = 3 * width + 2 * gap;
+
+    return {
+      x: this.canvas.width / 2 - totalWidth / 2 + index * (width + gap),
+      y: this.canvas.height * 0.06 + logoHeight + 130,
+      width,
+      height,
+    };
+  }
+
+  // Unlocked buttons are hovered when the mouse is over them right now
+  private isTrackHovered(index: number): boolean {
+    return this.isTrackUnlocked(index) && this.isMouseOver(this.getTrackButtonRect(index));
+  }
+
+  /**
    * Goes to the racetrack when the right key is pressed
    *
    * @param keyListener Looks if the key is being pressed
@@ -76,11 +100,11 @@ export default class SceneTrackSelection extends Scene {
 
     // Mouseclick
     if (this.mouseClicked) {
-      if (this.hoveredButton === 0) {
+      if (this.isTrackHovered(0)) {
         this.raceTrack1 = true;
-      } else if (this.hoveredButton === 1 && this.isTrackUnlocked(1)) {
+      } else if (this.isTrackHovered(1)) {
         this.raceTrack2 = true;
-      } else if (this.hoveredButton === 2 && this.isTrackUnlocked(2)) {
+      } else if (this.isTrackHovered(2)) {
         this.raceTrack3 = true;
       }
     }
@@ -123,8 +147,6 @@ export default class SceneTrackSelection extends Scene {
     ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
 
     const centerX: number = canvas.width / 2;
-    let currentY: number = canvas.height * 0.06;
-    const spacing: number = 100; // Room between the buttons
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'black';
@@ -139,44 +161,20 @@ export default class SceneTrackSelection extends Scene {
     ctx.drawImage(
       activeLogo,
       centerX - logoWidth / 2,
-      currentY,
+      canvas.height * 0.06,
       logoWidth, logoHeight
     );
-    currentY += logoHeight + spacing;
 
     // Render the racetrackbuttons
-    const buttonY: number = currentY + 30;
-    const gap: number = 60; // room between the buttons
-    const buttonWidth: number = this.racetrack1Button.width * this.scale;
-    const buttonHeight: number = this.racetrack1Button.height * this.scale;
-
     const buttons: HTMLImageElement[] = [
       this.racetrack1Button,
       this.racetrack2Button,
       this.racetrack3Button,
     ];
 
-    const trackRequirements: number[] = [0, 5, 10];
-    const cups: number = PlayerData.getTurboCups();
-
-    const totalWidth: number = buttons.length * buttonWidth + (buttons.length - 1) * gap;
-    const startX: number = centerX - totalWidth / 2;
-
-    this.hoveredButton = null;
-
     for (let i: number = 0; i < buttons.length; i++) {
-      const x: number = startX + i * (buttonWidth + gap);
-      const y: number = buttonY;
-      const rect: Rect = { x, y, width: buttonWidth, height: buttonHeight };
-
-      const required: number | undefined = trackRequirements[i];
-      const unlocked: boolean = required !== undefined && cups >= required;
-
-      const isHover: boolean = unlocked && this.isMouseOver(rect);
-
-      if (isHover) {
-        this.hoveredButton = i;
-      }
+      const rect: Rect = this.getTrackButtonRect(i);
+      const unlocked: boolean = this.isTrackUnlocked(i);
 
       // Locked = transparent
       ctx.globalAlpha = unlocked ? 1 : 0.4;
@@ -186,7 +184,7 @@ export default class SceneTrackSelection extends Scene {
         continue;
       }
 
-      this.drawButton(ctx, img, rect, isHover);
+      this.drawButton(ctx, img, rect, this.isTrackHovered(i));
 
       // Locked text
       if (!unlocked) {
@@ -194,9 +192,9 @@ export default class SceneTrackSelection extends Scene {
         ctx.fillStyle = 'white';
         ctx.font = '25px Arial';
         ctx.fillText(
-          `${trackRequirements[i]} TurboCups nodig`,
-          x + buttonWidth / 2,
-          y + buttonHeight + 20
+          `${this.TRACK_REQUIREMENTS[i]} TurboCups nodig`,
+          rect.x + rect.width / 2,
+          rect.y + rect.height + 20
         );
       }
 
