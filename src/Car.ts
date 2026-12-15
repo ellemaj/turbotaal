@@ -231,11 +231,6 @@ export default class Car extends CanvasItem {
     ctx.restore();
   }
 
-  public setScale(scale: number): void {
-    this.scale = scale;
-  }
-
-
   public setStartPosition(x: number, y: number, rotation: number): void {
     this.position.x = x;
     this.position.y = y;
@@ -243,24 +238,8 @@ export default class Car extends CanvasItem {
     this.speed = 0;
   }
 
-  // position if you click 'r'
-  public resetPosition(canvas: HTMLCanvasElement): void {
-    this.position.x = canvas.width * 0.5;
-    this.position.y = canvas.height * 0.285;
-    this.rotation = 1.085;
-    this.speed = 0;
-  }
-
   public getHealth(): Health {
     return this.health;
-  }
-
-  // Tile position for collision
-  public getTilePosition(tileSize: number): { col: number; row: number } {
-    return {
-      col: Math.floor(this.position.x / tileSize),
-      row: Math.floor(this.position.y / tileSize),
-    };
   }
 
   /**

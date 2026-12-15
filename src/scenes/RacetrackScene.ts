@@ -175,11 +175,6 @@ export default abstract class RacetrackScene extends Scene {
     return this.car;
   }
 
-  private resetLaps(): void {
-    this.laps = 0;
-    this.raceStarted = false;
-  }
-
   /**
    * Pauses the stopwatch
    */
@@ -240,22 +235,6 @@ export default abstract class RacetrackScene extends Scene {
         this.passedCheckpoints.clear(); //reset for next
       }
     }
-  }
-
-  // Resets the stopwatch, car position and lapcount when pressed
-  public resetRace(): void {
-    this.stopwatch.stop();
-    this.stopwatch = new Stopwatch();
-
-    this.resetLaps();
-    this.passedCheckpoints.clear();
-    this.raceStarted = false;
-
-    this.car.resetPosition(this.canvas);
-  }
-
-  public getTrackBackground(): HTMLImageElement {
-    return this.trackBackground;
   }
 
   protected abstract getTrackId(): string;
