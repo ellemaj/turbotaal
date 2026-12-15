@@ -95,7 +95,6 @@ export default class SceneFinish extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
   public override processInput(
     keyListener: KeyListener
