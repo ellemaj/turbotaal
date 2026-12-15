@@ -89,7 +89,7 @@ export default class SceneGarage extends Scene {
       } else {
         const succes: boolean = tryBuySkin(index);
         if (succes) {
-          this.showMessage('🎉 Skin ontgrendeld!', 'success');
+          this.showMessage('Skin ontgrendeld!', 'success');
         } else {
           this.showMessage('Niet genoeg TurboTokens!', 'error');
         }

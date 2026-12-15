@@ -184,7 +184,7 @@ export default class SceneFinish extends Scene {
       y += 50;
       ctx.font = 'bold 42px Arial';
       ctx.fillStyle = '#69F0AE';
-      ctx.fillText('🏆 NEW RECORD!', centerX, y);
+      ctx.fillText('NEW RECORD!', centerX, y);
     }
 
     // Pitstopcount
