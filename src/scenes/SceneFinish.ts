@@ -6,6 +6,7 @@ import SceneTrackSelection from './SceneTrackSelection.js';
 import SceneStart from './SceneStart.js';
 import RaceResult from '../data/RaceResult.js';
 import { TRACK_REWARDS, RewardConfig } from '../data/RewardConfig.js';
+import Stopwatch from '../Stopwatch.js';
 
 type SceneFactory = () => Scene;
 
@@ -94,7 +95,6 @@ export default class SceneFinish extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
   public override processInput(
     keyListener: KeyListener
@@ -161,7 +161,7 @@ export default class SceneFinish extends Scene {
 
     // Total racetime
     ctx.fillText(
-      `Totale tijd: ${this.formatTime(this.raceResult.totalTime)}`,
+      `Totale tijd: ${Stopwatch.format(this.raceResult.totalTime)}`,
       centerX,
       y
     );
@@ -173,7 +173,7 @@ export default class SceneFinish extends Scene {
     if (bestTime !== null) {
       ctx.fillStyle = '#FFD700';
       ctx.fillText(
-        `Beste tijd: ${this.formatTime(bestTime)}`,
+        `Beste tijd: ${Stopwatch.format(bestTime)}`,
         centerX,
         y
       );
@@ -184,7 +184,7 @@ export default class SceneFinish extends Scene {
       y += 50;
       ctx.font = 'bold 42px Arial';
       ctx.fillStyle = '#69F0AE';
-      ctx.fillText('🏆 NEW RECORD!', centerX, y);
+      ctx.fillText('NEW RECORD!', centerX, y);
     }
 
     // Pitstopcount
@@ -239,13 +239,13 @@ export default class SceneFinish extends Scene {
       return;
     }
 
-    this.earnedTurboTokens = this.calculateFromThresholds(
+    this.earnedTurboTokens = SceneFinish.calculateFromThresholds(
       time,
       config.tokenTresholds,
       'tokens'
     );
 
-    this.earnedTurboCups = this.calculateFromThresholds(
+    this.earnedTurboCups = SceneFinish.calculateFromThresholds(
       time,
       config.cupTresholds,
       'cups'
@@ -257,33 +257,18 @@ export default class SceneFinish extends Scene {
     PlayerData.addTurboCups(this.earnedTurboCups);
   }
 
-  private calculateFromThresholds<
+  private static calculateFromThresholds<
     T extends 'tokens' | 'cups'
   >(
     time: number,
     thresholds: { time: number }[] & Record<T, number>[],
     key: T
   ): number {
-    void this.boardSize; // Dummy to fix ES-Lint error
-
     for (const t of thresholds) {
       if (time < t.time) {
         return t[key];
       }
     }
     return 0;
-  }
-
-  private formatTime(ms: number): string {
-    void this.boardSize; // Dummy to fix ES-Lint error
-
-    const totalSeconds: number = ms / 1000;
-    const minutes: number = Math.floor(totalSeconds / 60);
-    const seconds: number = Math.floor(totalSeconds % 60);
-    const millis: number = Math.floor(ms % 1000);
-
-    return `${minutes}:${seconds.toString().padStart(2, '0')}.${millis
-      .toString()
-      .padStart(3, '0')}`;
   }
 }

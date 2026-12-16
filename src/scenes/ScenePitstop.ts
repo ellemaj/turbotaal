@@ -4,9 +4,6 @@ import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
 import ScenePause from './ScenePause.js';
 import RacetrackScene from './RacetrackScene.js';
-import Racetrack1 from './Racetrack1.js';
-import Racetrack2 from './Racetrack2.js';
-import Racetrack3 from './Racetrack3.js';
 import { pitstopQuestions } from '../questions/pitstopQuestions.js';
 
 export default class ScenePitstop extends Scene {
@@ -51,7 +48,6 @@ export default class ScenePitstop extends Scene {
    * Processes the input
    *
    * @param keyListener keylistener that is being used
-   * @param mouseListener mouselistener that is being used
    */
   public override processInput(keyListener: KeyListener): void {
     // Pause when ESC is pressed
@@ -102,19 +98,11 @@ export default class ScenePitstop extends Scene {
   public override update(delta: number): void {
     if (this.currentDialogueIndex >= this.dialogue.length) {
       this.state = 'questions'; // Change the state to questions when the dialogue is done
-      this.previousScene.update(delta); // Only update racetrack when the dialogue is done
+      this.previousScene.updateTimer(delta); // Only run the race clock when the dialogue is done
     }
     if (this.state == 'questions') {
       this.previousScene.getCar().getHealth().heal(100);
-      if (this.previousScene instanceof Racetrack1) {
-        this.previousScene.getCar().setPitstopPosition1(this.previousScene.getCanvas());
-      }
-      if (this.previousScene instanceof Racetrack2) {
-        this.previousScene.getCar().setPitstopPosition2(this.previousScene.getCanvas());
-      }
-      if (this.previousScene instanceof Racetrack3) {
-        this.previousScene.getCar().setPitstopPosition3(this.previousScene.getCanvas());
-      }
+      this.previousScene.moveCarToPitstopExit();
     }
   }
 

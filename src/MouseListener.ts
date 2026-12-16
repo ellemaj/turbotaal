@@ -20,7 +20,8 @@ export default class MouseListener {
 
   private buttonDown: Record<number, boolean> = {};
 
-  private buttonQueried: Record<number, boolean> = {};
+  // Set on mousedown and cleared when read, so a click that ends between two frames still counts
+  private buttonClicked: Record<number, boolean> = {};
 
   /**
    * Constructor for the MouseListener class
@@ -37,10 +38,10 @@ export default class MouseListener {
     });
     canvas.addEventListener('mousedown', (ev: MouseEvent) => {
       this.buttonDown[ev.button] = true;
+      this.buttonClicked[ev.button] = true;
     });
     canvas.addEventListener('mouseup', (ev: MouseEvent) => {
       this.buttonDown[ev.button] = false;
-      this.buttonQueried[ev.button] = false;
     });
     if (disableContextMenu) {
       canvas.addEventListener('contextmenu', (ev: MouseEvent) => {
@@ -64,19 +65,15 @@ export default class MouseListener {
 
   /**
    * Checks if the specified mouse button was pressed since the last query.
+   * Returns `true` once per click, even when the button is already released.
    *
    * @param buttonCode the mouse button to check
    * @returns `true` when the specified button was pressed
    */
   public buttonPressed(buttonCode: number = 0): boolean {
-    if (this.buttonQueried[buttonCode] === true) {
-      return false;
-    }
-    if (this.buttonDown[buttonCode] === true) {
-      this.buttonQueried[buttonCode] = true;
-      return true;
-    }
-    return false;
+    const clicked: boolean = this.buttonClicked[buttonCode] === true;
+    this.buttonClicked[buttonCode] = false;
+    return clicked;
   }
 
   /**

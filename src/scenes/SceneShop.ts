@@ -1,9 +1,7 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
-import Scene from './Scene.js';
-import PlayerData from '../data/PlayerData.js';
+import Scene, { Rect } from './Scene.js';
 import SceneStart from './SceneStart.js';
 import SceneGarage from './SceneGarage.js';
 
@@ -47,23 +45,24 @@ export default class SceneShop extends Scene {
     };
   }
 
+  private getSkinsButtonRect(): Rect {
+    return {
+      x: this.skinsButtonX,
+      y: this.skinsButtonY,
+      width: this.skinsButton.width * this.scale,
+      height: this.skinsButton.height * this.scale,
+    };
+  }
+
   // Looks if the skinsbutton is clicked
   private isSkinsButtonClicked(): boolean {
     if (!this.skinsButtonLoaded) {
       return false;
     }
 
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const width: number = this.skinsButton.width * this.scale;
-    const height: number = this.skinsButton.height * this.scale;
+    const isClicked: boolean = this.isMouseOver(this.getSkinsButtonRect());
 
-    const isClicked: boolean =
-    mousePos.x >= this.skinsButtonX &&
-    mousePos.x <= this.skinsButtonX + width &&
-    mousePos.y >= this.skinsButtonY &&
-    mousePos.y <= this.skinsButtonY + height;
-
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToSkins = true;
       return true;
     }
@@ -88,22 +87,15 @@ export default class SceneShop extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
-  public override processInput(
-    keyListener: KeyListener,
-    mouseListener: MouseListener
-  ): void {
+  public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
       this.goBack = true;
     } else if (keyListener.keyPressed(KeyListener.KEY_S)) {
       this.goToSkins = true;
     }
 
-    this.updateBackButton(
-      mouseListener.getMousePosition(),
-      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updateBackButton();
   }
 
   public override getNextScene(): Scene | null {
@@ -161,13 +153,8 @@ export default class SceneShop extends Scene {
       this.skinsButtonX = (canvas.width - width) / 2;
       this.skinsButtonY = currentY;
 
-      ctx.drawImage(
-        this.skinsButton,
-        this.skinsButtonX,
-        this.skinsButtonY,
-        width,
-        height
-      );
+      const rect: Rect = this.getSkinsButtonRect();
+      this.drawButton(ctx, this.skinsButton, rect, this.isMouseOver(rect));
 
       currentY += height + spacing;
     } else {
@@ -176,28 +163,7 @@ export default class SceneShop extends Scene {
       currentY += 40 + spacing;
     }
 
-    // Render the turboTokens
-    const padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 120,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
+    this.renderTurboTokens(ctx);
 
     // Render the back button
     this.renderBackButton(ctx);

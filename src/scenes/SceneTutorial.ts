@@ -135,7 +135,6 @@ export default class SceneTutorial extends Scene {
    * Processes the input
    *
    * @param keyListener keylistener that is being used
-   * @param mouseListener mouselistener that is being used
    */
   public override processInput(keyListener: KeyListener): void {
     // Pause when ESC is pressed

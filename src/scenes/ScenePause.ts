@@ -1,12 +1,10 @@
-import Scene from './Scene.js';
+import Scene, { Rect } from './Scene.js';
 import SceneTrackSelection from './SceneTrackSelection.js';
 import SceneStart from './SceneStart.js';
 import SceneTutorial from './SceneTutorial.js';
 import KeyListener from '../KeyListener.js';
-import MouseListener, { MouseCoordinates } from '../MouseListener.js';
 import Vector2 from '../Vector2.js';
 import CanvasRenderer from '../CanvasRenderer.js';
-import PlayerData from '../data/PlayerData.js';
 
 export default class ScenePause extends Scene {
   private previousScene: Scene;
@@ -18,8 +16,6 @@ export default class ScenePause extends Scene {
   private quit: boolean = false;
 
   private goToTutorial: boolean = false;
-
-  private tutorialScale: number = 1;
 
   public constructor(
     boardSize: Vector2,
@@ -34,7 +30,6 @@ export default class ScenePause extends Scene {
    * Processes the input
    *
    * @param keyListener keylistener that is used
-   * @param mouseListener mouselistener that is used
    */
   public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
@@ -56,26 +51,13 @@ export default class ScenePause extends Scene {
    * @param delta time elapsed
    */
   public override update(): void {
-    this.isTutotialButtonPressed();
+    this.isTutorialButtonPressed();
   }
 
-  private isTutotialButtonPressed(): boolean {
-    const mousePos: MouseCoordinates = this.mouseListener.getMousePosition();
-    const margin: number = 30;
+  private isTutorialButtonPressed(): boolean {
+    const isClicked: boolean = this.isMouseOver(this.getTutorialButtonRect());
 
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    const x: number = this.canvas.width - width - margin;
-    const y: number = this.canvas.height - height - margin;
-
-    const isClicked: boolean =
-      mousePos.x >= x &&
-      mousePos.x <= x + width &&
-      mousePos.y >= y &&
-      mousePos.y <= y + height;
-
-    if (isClicked && this.mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)) {
+    if (isClicked && this.mouseClicked) {
       this.goToTutorial = true;
       return true;
     }
@@ -205,65 +187,11 @@ export default class ScenePause extends Scene {
       menuColor
     );
 
-    // Render the turboTokens
-    let padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 120,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
-
-    // Render the turboCups
-    padding = 60;
-    const cupSize: number = 32;
-
-    ctx.drawImage(
-      this.turboCup,
-      canvas.width - 120,
-      padding,
-      cupSize,
-      cupSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboCups().toString(),
-      canvas.width - 80,
-      padding + 5
-    );
+    this.renderTurboTokens(ctx);
+    this.renderTurboCups(ctx, 60);
 
     // Render tutorialbutton
-    const margin: number = 30;
-    const width: number = this.tutorialButton.width * this.tutorialScale;
-    const height: number = this.tutorialButton.height * this.tutorialScale;
-
-    const tutX: number = canvas.width - width - margin;
-    const tutY: number = canvas.height - height - margin;
-    ctx.drawImage(
-      this.tutorialButton,
-      tutX,
-      tutY,
-      width,
-      height
-    );
+    const tutorialRect: Rect = this.getTutorialButtonRect();
+    this.drawButton(ctx, this.tutorialButton, tutorialRect, this.isMouseOver(tutorialRect));
   }
 }

@@ -64,7 +64,9 @@ export default tseslint.config(
             "prefer-destructuring": "off",
             "prefer-exponentiation-operator": "warn",
             "no-console": "off",
-            "class-methods-use-this": "warn",
+            "class-methods-use-this": ["warn", {
+                ignoreOverrideMethods: true,
+            }],
             "no-empty": "warn",
             "no-var": "warn",
             "prefer-const": "warn",

@@ -1,6 +1,5 @@
 import CanvasRenderer from '../CanvasRenderer.js';
 import Vector2 from '../Vector2.js';
-import MouseListener from '../MouseListener.js';
 import KeyListener from '../KeyListener.js';
 import Scene from './Scene.js';
 import PlayerData from '../data/PlayerData.js';
@@ -64,12 +63,8 @@ export default class SceneGarage extends Scene {
    * Process input
    *
    * @param keyListener keylistener
-   * @param mouseListener mouselistener
    */
-  public override processInput(
-    keyListener: KeyListener,
-    mouseListener: MouseListener,
-  ): void {
+  public override processInput(keyListener: KeyListener): void {
     if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
       this.goBack = true;
     }
@@ -94,17 +89,14 @@ export default class SceneGarage extends Scene {
       } else {
         const succes: boolean = tryBuySkin(index);
         if (succes) {
-          this.showMessage('🎉 Skin ontgrendeld!', 'success');
+          this.showMessage('Skin ontgrendeld!', 'success');
         } else {
           this.showMessage('Niet genoeg TurboTokens!', 'error');
         }
       }
     }
 
-    this.updateBackButton(
-      mouseListener.getMousePosition(),
-      mouseListener.buttonPressed(MouseListener.BUTTON_LEFT)
-    );
+    this.updateBackButton();
   }
 
   public override getNextScene(): Scene | null {
@@ -124,28 +116,7 @@ export default class SceneGarage extends Scene {
     }
     ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
 
-    // Render the turboTokens
-    const padding: number = 20;
-    const tokenSize: number = 32;
-
-    ctx.drawImage(
-      this.turboToken,
-      canvas.width - 160,
-      padding,
-      tokenSize,
-      tokenSize
-    );
-
-    ctx.font = '24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-
-    ctx.fillText(
-      PlayerData.getTurboTokens().toString(),
-      canvas.width - 115,
-      padding + 4
-    );
+    this.renderTurboTokens(ctx);
 
     // Render the skin preview
     const skin: CarSkin = getCarSkin(PlayerData.getSkinIndex());

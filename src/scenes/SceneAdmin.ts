@@ -101,7 +101,7 @@ export default class SceneAdmin extends Scene {
    * @param _ yes
    */
   public override update(): void {
-    void this.boardSize; // Dummy to fix ES-Lint error
+    // Nothing to update
   }
 
   public override getNextScene(): Scene | null {

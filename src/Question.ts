@@ -6,26 +6,12 @@ import CanvasRenderer from './CanvasRenderer.js';
 export default class Question extends CanvasItem {
   private questionText: string;
 
-  private difficulty: number; // 1 through 3
-
   private answers: Answer[];
-
-  public selectedAnswerIndex: number;
 
   public constructor() {
     super();
     this.questionText = '';
-    this.difficulty = 1;
     this.answers = [];
-    this.selectedAnswerIndex = 0;
-  }
-
-  /**
-   * Checks the difficulty of the questions
-   * @returns the difficulty
-   */
-  public checkDifficulty(): number {
-    return this.difficulty;
   }
 
   /**
