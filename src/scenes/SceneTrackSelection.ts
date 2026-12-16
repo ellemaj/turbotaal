@@ -98,8 +98,8 @@ export default class SceneTrackSelection extends Scene {
 
     this.updateBackButton();
 
-    // Mouseclick
-    if (this.mouseClicked) {
+    // Mouseclick. The back button is drawn on top of track 1, so it wins when both are hit
+    if (this.mouseClicked && !this.backClicked) {
       if (this.isTrackHovered(0)) {
         this.raceTrack1 = true;
       } else if (this.isTrackHovered(1)) {
